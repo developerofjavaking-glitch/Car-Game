@@ -469,13 +469,19 @@ export function useRaceEngine(refs: RaceEngineRefs) {
 
   const setSteerLeft = useCallback((down: boolean) => {
     inputRef.current.inL = down;
-    if (down) playerStateRef.current.useTarget = false;
+    if (down) {
+      inputRef.current.dragId = null;
+      playerStateRef.current.useTarget = false;
+    }
     setSteerActive(prev => (prev.left === down ? prev : { ...prev, left: down }));
   }, []);
 
   const setSteerRight = useCallback((down: boolean) => {
     inputRef.current.inR = down;
-    if (down) playerStateRef.current.useTarget = false;
+    if (down) {
+      inputRef.current.dragId = null;
+      playerStateRef.current.useTarget = false;
+    }
     setSteerActive(prev => (prev.right === down ? prev : { ...prev, right: down }));
   }, []);
 
@@ -1402,10 +1408,17 @@ export function useRaceEngine(refs: RaceEngineRefs) {
       }
       if (simRef.current.state !== 'playing' || simRef.current.paused) return;
       if (target?.closest('.ctrlBtn,.soundBar,button,input')) return;
+      if (inputRef.current.inL || inputRef.current.inR) return;
+      if (inputRef.current.dragId !== null) return;
       const L = layoutRef.current;
       inputRef.current.dragId = e.pointerId;
       playerStateRef.current.useTarget = true;
       playerStateRef.current.tx = clamp((e.clientX - L.offX - L.W / 2) / L.W, -STEER_LIMIT, STEER_LIMIT);
+      try {
+        stageEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -1423,6 +1436,11 @@ export function useRaceEngine(refs: RaceEngineRefs) {
       if (e.pointerId === inputRef.current.dragId) {
         inputRef.current.dragId = null;
         playerStateRef.current.useTarget = false;
+        try {
+          if (stageEl.hasPointerCapture(e.pointerId)) stageEl.releasePointerCapture(e.pointerId);
+        } catch {
+          // Ignore
+        }
       }
     };
 

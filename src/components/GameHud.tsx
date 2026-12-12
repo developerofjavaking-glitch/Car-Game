@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CloudRain, Moon, Pause, Play, Sun } from 'lucide-react';
 import { IMG_FILES, POWER_UPS } from '../data/gameConfig';
 import type { HudSnapshot, PowerUpKind } from '../types/game';
@@ -31,6 +31,8 @@ export const GameHud: React.FC<GameHudProps> = ({
 }) => {
   const visible = hud.state === 'playing' || hud.state === 'gameOver';
   const [scoreBump, setScoreBump] = useState(false);
+  const leftPointersRef = useRef<Set<number>>(new Set());
+  const rightPointersRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     if (hud.score <= 0) return;
@@ -39,20 +41,54 @@ export const GameHud: React.FC<GameHudProps> = ({
     return () => window.clearTimeout(id);
   }, [hud.score]);
 
-  const bindSteer = (setter: (down: boolean) => void) => ({
+  useEffect(() => {
+    if (hud.state !== 'playing' || hud.paused) {
+      leftPointersRef.current.clear();
+      rightPointersRef.current.clear();
+      return;
+    }
+    const releasePointer = (e: PointerEvent) => {
+      if (leftPointersRef.current.delete(e.pointerId) && leftPointersRef.current.size === 0) {
+        onSteerLeft(false);
+      }
+      if (rightPointersRef.current.delete(e.pointerId) && rightPointersRef.current.size === 0) {
+        onSteerRight(false);
+      }
+    };
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('pointercancel', releasePointer);
+    return () => {
+      window.removeEventListener('pointerup', releasePointer);
+      window.removeEventListener('pointercancel', releasePointer);
+    };
+  }, [hud.state, hud.paused, onSteerLeft, onSteerRight]);
+
+  const bindSteer = (pointersRef: React.MutableRefObject<Set<number>>, setter: (down: boolean) => void) => ({
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       e.preventDefault();
+      e.stopPropagation();
+      pointersRef.current.add(e.pointerId);
       setter(true);
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
-        // Ignore
+        // Ignore capture unsupported
       }
     },
-    onPointerUp: () => setter(false),
-    onPointerCancel: () => setter(false),
-    onPointerLeave: () => setter(false),
-    onLostPointerCapture: () => setter(false),
+    onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pointersRef.current.delete(e.pointerId);
+      if (pointersRef.current.size === 0) setter(false);
+    },
+    onPointerCancel: (e: React.PointerEvent<HTMLButtonElement>) => {
+      pointersRef.current.delete(e.pointerId);
+      if (pointersRef.current.size === 0) setter(false);
+    },
+    onLostPointerCapture: (e: React.PointerEvent<HTMLButtonElement>) => {
+      pointersRef.current.delete(e.pointerId);
+      if (pointersRef.current.size === 0) setter(false);
+    },
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   });
 
@@ -233,26 +269,26 @@ export const GameHud: React.FC<GameHudProps> = ({
           <button
             type="button"
             aria-label="Steer left"
-            {...bindSteer(onSteerLeft)}
-            className={`ctrlBtn fixed bottom-4 left-4 z-25 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-2 backdrop-blur-md shadow-xl transition-transform ${
+            {...bindSteer(leftPointersRef, onSteerLeft)}
+            className={`ctrlBtn fixed bottom-5 left-4 z-25 w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-2 backdrop-blur-md shadow-xl transition-transform ${
               steerActive.left
-                ? 'bg-amber-500/75 border-white scale-90'
-                : 'bg-slate-950/60 border-white/40 hover:bg-slate-900/75'
+                ? 'bg-amber-500/80 border-white scale-92'
+                : 'bg-slate-950/65 border-white/45 hover:bg-slate-900/75'
             }`}
           >
-            <ChevronLeft className="w-8 h-8 text-white" />
+            <ChevronLeft className="w-9 h-9 text-white" />
           </button>
           <button
             type="button"
             aria-label="Steer right"
-            {...bindSteer(onSteerRight)}
-            className={`ctrlBtn fixed bottom-4 right-4 z-25 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-2 backdrop-blur-md shadow-xl transition-transform ${
+            {...bindSteer(rightPointersRef, onSteerRight)}
+            className={`ctrlBtn fixed bottom-5 right-4 z-25 w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-2 backdrop-blur-md shadow-xl transition-transform ${
               steerActive.right
-                ? 'bg-amber-500/75 border-white scale-90'
-                : 'bg-slate-950/60 border-white/40 hover:bg-slate-900/75'
+                ? 'bg-amber-500/80 border-white scale-92'
+                : 'bg-slate-950/65 border-white/45 hover:bg-slate-900/75'
             }`}
           >
-            <ChevronRight className="w-8 h-8 text-white" />
+            <ChevronRight className="w-9 h-9 text-white" />
           </button>
         </>
       )}

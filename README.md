@@ -143,22 +143,67 @@
 
 ---
 
-## Running Locally & Deploying on Vercel
+## Setup & Deployment Guide
 
-### Local Development
+### Prerequisites
+
+- **Node.js** `18+` (recommended `20+` or `22+`)
+- **npm** `9+`
+
+### 1. Local Setup
 
 ```bash
+# Clone the repository
+git clone https://github.com/developerofjavaking-glitch/Car-Game.git
+cd Car-Game
+
+# Install dependencies
 npm install
+
+# Start the development server on port 3000
 npm run dev
 ```
 
 Open `http://localhost:3000` in your browser.
 
-### Production Build & Vercel
+### 2. Type Check & Production Build
 
 ```bash
+# Run strict TypeScript check (tsc --noEmit)
+npm run lint
+
+# Build production static bundle into dist/
 npm run build
 ```
 
-Deploy directly to **Vercel** (`vercel` or Git import) — `vercel.json` builds `dist/` via Vite with SPA rewrites and OpenGraph preview metadata configured automatically.
+---
+
+## Hosting on Vercel
+
+This repository includes a pre-configured `vercel.json` tailored for Vite static hosting (`dist/`), immutable caching for sprites and audio, SPA routing rewrites, and automatic `og:image` / `og:url` resolution during Vercel builds (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`) so shared links render rich preview cards on WhatsApp, Facebook, Telegram, Discord, and X.
+
+### Option A: Deploy via Vercel Dashboard (Recommended)
+
+1. Push your repository to GitHub.
+2. Go to [vercel.com/new](https://vercel.com/new) and import your `Car-Game` repository.
+3. Vercel automatically detects `vercel.json` and Vite:
+   - **Framework Preset**: `Vite`
+   - **Install Command**: `npm install`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+4. Click **Deploy** — your live URL will be ready in seconds.
+
+### Option B: Deploy via Vercel CLI
+
+```bash
+# Install Vercel CLI globally
+npm i -g vercel
+
+# Preview deployment
+vercel
+
+# Deploy to production
+vercel --prod
+```
+
 
