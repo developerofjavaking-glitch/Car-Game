@@ -114,22 +114,38 @@
 ## Project Structure
 
 ```text
-├── index.html          # Game engine, canvas biome renderer, cockpit HUD & audio mixer
-├── server.js           # Express static server on port 3000
-├── package.json        # Node scripts and Express dependency
-├── assets/
-│   ├── banner.svg      # Animated README hero banner
-│   └── gameplay.gif    # Live highway gameplay preview GIF
-├── player_car.png      # Player hypercar sprite
-├── obstacle1..8.png    # 8 highway traffic vehicle sprites
-├── coin.gif            # Animated star coin sprite
-├── game logo.png       # Main menu & loading emblem
-└── *.mp3 / *.wav       # Engine loop, collision, coin collect, and menu audio
+├── index.html                  # Vite HTML entry with OpenGraph & Twitter share card metadata
+├── server.ts                   # Express + Vite server (port 3000) with dynamic OG URL injection
+├── vite.config.ts              # Vite + React + Tailwind v4 + Vercel build-time OG URL plugin
+├── vercel.json                 # Vercel static SPA deployment & cache configuration
+├── tsconfig.json               # Strict TypeScript compiler configuration
+├── public/
+│   ├── og-preview.jpg          # 1200x630 social link preview card image
+│   ├── player_car.png          # Player hypercar sprite
+│   ├── obstacle1..8.png        # 8 highway traffic vehicle sprites
+│   ├── coin.gif                # Animated star coin sprite
+│   ├── game-logo.png           # App favicon, menu & loading emblem
+│   └── *.mp3 / *.wav           # Engine loop, collision, coin collect, and menu audio
+├── src/
+│   ├── App.tsx                 # Root game stage & overlay composition
+│   ├── index.css               # Tailwind CSS v4 & motorsport animations
+│   ├── types/game.ts           # TypeScript game interfaces & state types
+│   ├── data/gameConfig.ts      # Biomes, traffic specs, power-ups & achievements
+│   ├── engine/
+│   │   ├── audioEngine.ts      # Web Audio SFX & dynamic engine pitch mixer
+│   │   ├── roadRenderer.ts     # Canvas 2D multi-biome map & particle renderer
+│   │   └── useRaceEngine.ts    # 60fps simulation loop, spawner & collision hook
+│   └── components/             # GameHud, MainMenu, SoundBar, GarageModal, AwardsModal
+└── assets/
+    ├── banner.svg              # Animated README hero banner
+    └── gameplay.gif            # Live highway gameplay preview GIF
 ```
 
 ---
 
-## Running Locally
+## Running Locally & Deploying on Vercel
+
+### Local Development
 
 ```bash
 npm install
@@ -137,3 +153,12 @@ npm run dev
 ```
 
 Open `http://localhost:3000` in your browser.
+
+### Production Build & Vercel
+
+```bash
+npm run build
+```
+
+Deploy directly to **Vercel** (`vercel` or Git import) — `vercel.json` builds `dist/` via Vite with SPA rewrites and OpenGraph preview metadata configured automatically.
+
