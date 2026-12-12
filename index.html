@@ -141,8 +141,7 @@
   /* ================= HUD ================= */
   #uiFrame{
     position:fixed;
-    top:0;
-    bottom:0;
+    inset:0;
     z-index:20;
     pointer-events:none;
     opacity:0;
@@ -153,17 +152,33 @@
     opacity:1;
   }
 
-  .hudCard{
+  #hudLeft{
     position:absolute;
-    left:max(12px,env(safe-area-inset-left));
-    top:max(12px,env(safe-area-inset-top));
-    min-width:146px;
-    padding:8px 14px 10px;
+    left:max(16px,env(safe-area-inset-left));
+    top:max(16px,env(safe-area-inset-top));
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+  }
+  #hudRight{
+    position:absolute;
+    right:max(16px,env(safe-area-inset-right));
+    top:max(16px,env(safe-area-inset-top));
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:10px;
+  }
+
+  .hudCard{
+    min-width:168px;
+    padding:10px 16px 12px;
     border-radius:14px;
     background:var(--surface);
     border:1px solid var(--surface-border);
-    box-shadow:0 10px 24px rgba(0,0,0,.45);
-    backdrop-filter:blur(8px);
+    box-shadow:0 12px 28px rgba(0,0,0,.48);
+    backdrop-filter:blur(10px);
   }
   .hudCard .lbl{
     font-size:11px;
@@ -173,8 +188,8 @@
   }
   .hudCard .val{
     font-family:"Barlow Condensed",sans-serif;
-    font-size:38px;
-    line-height:.96;
+    font-size:42px;
+    line-height:.95;
     font-weight:800;
     color:var(--gold);
     font-variant-numeric:tabular-nums;
@@ -200,14 +215,77 @@
   }
   .hudCard .mini b{color:#fff}
 
-  #topRight{
-    position:absolute;
-    right:max(12px,env(safe-area-inset-right));
-    top:max(12px,env(safe-area-inset-top));
+  #hudActions{
     display:flex;
+    align-items:center;
     gap:8px;
     pointer-events:auto;
   }
+  .soundBar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    height:44px;
+    padding:0 12px 0 6px;
+    border-radius:12px;
+    background:var(--surface);
+    border:1px solid var(--surface-border);
+    box-shadow:0 8px 18px rgba(0,0,0,.42);
+    backdrop-filter:blur(10px);
+    pointer-events:auto;
+  }
+  .soundBar .sndBtn{
+    width:34px;
+    height:34px;
+    border-radius:8px;
+    font-size:17px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background-color .15s ease,transform .12s ease;
+  }
+  .soundBar .sndBtn:hover{background:rgba(255,255,255,.1)}
+  .soundBar .sndBtn:active{transform:scale(.92)}
+  .volRange{
+    -webkit-appearance:none;
+    appearance:none;
+    width:82px;
+    height:6px;
+    border-radius:4px;
+    background:linear-gradient(90deg,var(--gold) var(--vp,75%),rgba(255,255,255,.18) var(--vp,75%));
+    outline:none;
+    cursor:pointer;
+    touch-action:pan-x;
+  }
+  .volRange::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    background:var(--gold);
+    border:2px solid #fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.5);
+    cursor:pointer;
+  }
+  .volRange::-moz-range-thumb{
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    background:var(--gold);
+    border:2px solid #fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.5);
+    cursor:pointer;
+  }
+  .volPct{
+    font-size:11px;
+    font-weight:700;
+    color:#cbd5e1;
+    min-width:30px;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+
   .topBtn{
     width:44px;
     height:44px;
@@ -218,40 +296,92 @@
     justify-content:center;
     background:var(--surface);
     border:1px solid var(--surface-border);
-    box-shadow:0 6px 16px rgba(0,0,0,.4);
-    backdrop-filter:blur(8px);
+    box-shadow:0 8px 18px rgba(0,0,0,.42);
+    backdrop-filter:blur(10px);
     transition:transform .12s ease,background-color .15s ease;
   }
   .topBtn:hover{background:rgba(28,38,62,.9)}
   .topBtn:active{transform:scale(.93)}
 
   #hudTelemetry{
-    position:absolute;
-    right:max(12px,env(safe-area-inset-right));
-    top:calc(max(12px,env(safe-area-inset-top)) + 54px);
-    width:132px;
-    padding:8px 10px;
-    border-radius:12px;
+    width:184px;
+    padding:10px 14px 12px;
+    border-radius:14px;
     background:var(--surface);
     border:1px solid var(--surface-border);
-    backdrop-filter:blur(8px);
+    box-shadow:0 12px 28px rgba(0,0,0,.48);
+    backdrop-filter:blur(10px);
     text-align:right;
+  }
+  .speedHead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .speedLbl{
+    font-size:10px;
+    letter-spacing:.14em;
+    color:#94a3b8;
+    font-weight:700;
+  }
+  #speedo{
+    display:flex;
+    align-items:baseline;
+    justify-content:flex-end;
+    gap:4px;
+    font-variant-numeric:tabular-nums;
+  }
+  #speedo b{
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:32px;
+    line-height:.95;
+    color:#fff;
+  }
+  #speedo small{
+    font-size:11px;
+    color:#94a3b8;
+    font-weight:700;
+  }
+  .speedBar{
+    height:8px;
+    border-radius:5px;
+    background:rgba(255,255,255,.12);
+    overflow:hidden;
+    margin:6px 0 10px;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .speedBar i{
+    display:block;
+    height:100%;
+    width:0%;
+    border-radius:5px;
+    background:linear-gradient(90deg,#38bdf8,#34d399 45%,#facc15 78%,#ff5a1a);
+    transition:width .08s linear;
+  }
+  .lvlRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
   }
   .lvlTxt{
     font-family:"Barlow Condensed",sans-serif;
-    font-size:15px;
+    font-size:16px;
     font-weight:800;
-    letter-spacing:.08em;
+    letter-spacing:.06em;
     color:#f8fafc;
   }
   .biomeTxt{
     font-size:11px;
     font-weight:600;
     color:#94a3b8;
-    margin-top:1px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .lvlBar{
-    height:6px;
+    height:5px;
     border-radius:4px;
     background:rgba(255,255,255,.12);
     overflow:hidden;
@@ -264,36 +394,14 @@
     background:linear-gradient(90deg,var(--cyan),var(--emerald));
     transition:width .12s linear;
   }
-  #speedo{
-    margin-top:6px;
-    display:flex;
-    align-items:baseline;
-    justify-content:flex-end;
-    gap:4px;
-    font-variant-numeric:tabular-nums;
-  }
-  #speedo b{
-    font-family:"Barlow Condensed",sans-serif;
-    font-size:24px;
-    line-height:1;
-    color:#fff;
-  }
-  #speedo small{
-    font-size:11px;
-    color:#94a3b8;
-    font-weight:600;
-  }
   #dayIcon{
-    font-size:12px;
+    font-size:11px;
     color:#cbd5e1;
-    margin-top:2px;
+    margin-top:6px;
     font-weight:600;
   }
 
   #chips{
-    position:absolute;
-    left:max(12px,env(safe-area-inset-left));
-    top:calc(max(12px,env(safe-area-inset-top)) + 108px);
     display:flex;
     flex-direction:column;
     gap:6px;
@@ -325,6 +433,21 @@
     height:100%;
     background:var(--pc);
     width:100%;
+  }
+
+  @media (max-width:760px){
+    #hudLeft{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));gap:6px;max-width:calc(50vw - 14px)}
+    #hudRight{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));gap:6px;max-width:calc(50vw - 14px)}
+    .hudCard{min-width:124px;max-width:100%;padding:7px 10px 8px}
+    .hudCard .val{font-size:30px}
+    .hudCard .mini{font-size:10.5px;gap:4px;flex-wrap:wrap}
+    .soundBar{height:40px;padding:0 8px 0 4px;gap:4px}
+    .volRange{width:46px}
+    .volPct{display:none}
+    .topBtn{width:40px;height:40px;font-size:16px}
+    #hudTelemetry{width:138px;max-width:100%;padding:7px 10px 8px}
+    #speedo b{font-size:24px}
+    .speedBar{height:6px;margin:4px 0 7px}
   }
 
   #banner{
@@ -850,32 +973,46 @@
 
 <!-- ============== HUD ============== -->
 <div id="uiFrame">
-  <div class="hudCard" id="scoreBox">
-    <div class="lbl">SCORE</div>
-    <div class="val" id="scoreVal">0</div>
-    <div class="mini">
-      <span>🪙 <b id="coinVal">0</b></span>
-      <span>·</span>
-      <span><b id="distVal">0</b>m</span>
-      <span>·</span>
-      <span>Best <b id="bestVal">0</b></span>
+  <div id="hudLeft">
+    <div class="hudCard" id="scoreBox">
+      <div class="lbl">SCORE</div>
+      <div class="val" id="scoreVal">0</div>
+      <div class="mini">
+        <span>🪙 <b id="coinVal">0</b></span>
+        <span>·</span>
+        <span><b id="distVal">0</b>m</span>
+        <span>·</span>
+        <span>Best <b id="bestVal">0</b></span>
+      </div>
+    </div>
+    <div id="chips"></div>
+  </div>
+
+  <div id="hudRight">
+    <div id="hudActions">
+      <div class="soundBar" aria-label="Sound controls">
+        <button class="sndBtn" id="btnMute" aria-label="Toggle sound">🔊</button>
+        <input class="volRange" id="volRange" type="range" min="0" max="100" value="75" aria-label="Volume">
+        <span class="volPct" id="volPct">75%</span>
+      </div>
+      <button class="topBtn" id="btnPause" aria-label="Pause race">⏸</button>
+    </div>
+
+    <div id="hudTelemetry">
+      <div class="speedHead">
+        <span class="speedLbl">SPEED</span>
+        <div id="speedo"><b id="kmh">0</b><small>km/h</small></div>
+      </div>
+      <div class="speedBar"><i id="speedFill"></i></div>
+      <div class="lvlRow">
+        <span class="lvlTxt" id="lvlTxt">LEVEL 1</span>
+        <span class="biomeTxt" id="biomeTxt">Sunburst Canyon</span>
+      </div>
+      <div class="lvlBar"><i id="lvlFill"></i></div>
+      <div id="dayIcon">☀️ Clear</div>
     </div>
   </div>
 
-  <div id="topRight">
-    <button class="topBtn" id="btnPause" aria-label="Pause race">⏸</button>
-    <button class="topBtn" id="btnMute" aria-label="Toggle sound">🔊</button>
-  </div>
-
-  <div id="hudTelemetry">
-    <div class="lvlTxt" id="lvlTxt">LEVEL 1</div>
-    <div class="biomeTxt" id="biomeTxt">Sunburst Canyon</div>
-    <div class="lvlBar"><i id="lvlFill"></i></div>
-    <div id="speedo"><b id="kmh">0</b><small>km/h</small></div>
-    <div id="dayIcon">☀️ Clear</div>
-  </div>
-
-  <div id="chips"></div>
   <div id="banner"></div>
   <div id="toast"></div>
 </div>
@@ -906,7 +1043,11 @@
     <div class="actionRow">
       <button class="menuBtn" id="btnGarage">🏎️ Garage</button>
       <button class="menuBtn" id="btnAch">🏆 Awards <span id="achCount"></span></button>
-      <button class="menuBtn" id="btnMenuMute">🔊 Sound</button>
+    </div>
+    <div class="soundBar" aria-label="Menu sound controls">
+      <button class="sndBtn" id="btnMenuMute" aria-label="Toggle sound">🔊</button>
+      <input class="volRange" id="menuVolRange" type="range" min="0" max="100" value="75" aria-label="Menu volume">
+      <span class="volPct" id="menuVolPct">75%</span>
     </div>
     <p class="hint">Steer with ← → / A D keys, touch buttons, or drag · P to pause · M to mute</p>
   </div>
@@ -1026,8 +1167,10 @@ function rgbStr(c, a = 1) {
 }
 
 const LS_KEY = 'carRacing.v2';
-const save = { best: 0, coins: 0, games: 0, diff: 'normal', color: 0, muted: false, ach: {}, smash: 0, pus: {}, rain: 0 };
+const save = { best: 0, coins: 0, games: 0, diff: 'normal', color: 0, muted: false, volume: 0.75, ach: {}, smash: 0, pus: {}, rain: 0 };
 try { const r = localStorage.getItem(LS_KEY); if (r) Object.assign(save, JSON.parse(r)); } catch (_) {}
+if (typeof save.volume !== 'number' || Number.isNaN(save.volume)) save.volume = 0.75;
+save.volume = clamp(save.volume, 0, 1);
 function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(save)); } catch (_) {} }
 
 const DIFF = {
@@ -1146,7 +1289,6 @@ const bg = $('bgCanvas'), bctx = bg.getContext('2d');
 const fxc = $('fxCanvas'), fctx = fxc.getContext('2d');
 const goc = $('gameObjectContainer');
 const playerEl = $('player');
-const ui = $('uiFrame');
 
 /* =====================================================================
    LAYOUT
@@ -1166,8 +1308,6 @@ function resize() {
   fxc.height = Math.round(H * dpr);
   goc.style.left = offX + 'px';
   goc.style.width = W + 'px';
-  ui.style.left = offX + 'px';
-  ui.style.width = W + 'px';
   document.documentElement.style.setProperty('--W', W + 'px');
   asphaltPattern = bctx.createPattern(asphaltTile, 'repeat');
 }
@@ -1184,7 +1324,7 @@ function ac() {
   return actx;
 }
 function tone(freq, dur, type = 'sine', vol = .16, slide = 0, delay = 0) {
-  if (save.muted) return;
+  if (save.muted || save.volume <= 0) return;
   const c = ac();
   if (!c) return;
   const t = c.currentTime + delay;
@@ -1193,7 +1333,7 @@ function tone(freq, dur, type = 'sine', vol = .16, slide = 0, delay = 0) {
   o.type = type;
   o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), t + dur);
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(Math.max(.0002, vol * save.volume), t);
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g);
   g.connect(c.destination);
@@ -1212,11 +1352,32 @@ function sfx(name) {
   }
 }
 function applyMute() {
-  Object.values(SND).forEach(a => { a.muted = save.muted; });
-  const ic = save.muted ? '🔇' : '🔊';
+  const effectiveMuted = save.muted || save.volume <= 0;
+  const v = effectiveMuted ? 0 : save.volume;
+  Object.entries(SND).forEach(([k, a]) => {
+    a.muted = effectiveMuted;
+    a.volume = k === 'engine' ? v * .65 : v;
+  });
+  const pct = Math.round((effectiveMuted ? 0 : save.volume) * 100);
+  const ic = effectiveMuted ? '🔇' : (save.volume < 0.4 ? '🔉' : '🔊');
   $('btnMute').textContent = ic;
-  $('btnMenuMute').textContent = ic + ' Sound';
+  $('btnMenuMute').textContent = ic;
+  $('volRange').value = pct;
+  $('menuVolRange').value = pct;
+  $('volRange').style.setProperty('--vp', pct + '%');
+  $('menuVolRange').style.setProperty('--vp', pct + '%');
+  $('volPct').textContent = pct + '%';
+  $('menuVolPct').textContent = pct + '%';
   persist();
+}
+function setVolume(pct) {
+  const v = clamp(Number(pct) / 100, 0, 1);
+  save.volume = v;
+  if (v > 0 && save.muted) save.muted = false;
+  else if (v === 0) save.muted = true;
+  applyMute();
+  if (!save.muted && G.state === 'menu') tryOpening();
+  else if (save.muted) { try { SND.opening.pause(); } catch (_) {} }
 }
 function play(a, restart) {
   if (!a || (save.muted && a !== SND.engine)) return;
@@ -1227,16 +1388,17 @@ function play(a, restart) {
   } catch (_) {}
 }
 function playCollect() {
-  if (save.muted || !SND.collect) return;
+  if (save.muted || save.volume <= 0 || !SND.collect) return;
   try {
     const c = SND.collect.cloneNode();
-    c.volume = .85;
+    c.volume = .85 * save.volume;
     const p = c.play();
     if (p && p.catch) p.catch(() => {});
   } catch (_) {}
 }
 function toggleMute() {
   save.muted = !save.muted;
+  if (!save.muted && save.volume <= 0) save.volume = 0.75;
   applyMute();
   if (!save.muted && G.state === 'menu') tryOpening();
   else if (save.muted) { try { SND.opening.pause(); } catch (_) {} }
@@ -1607,6 +1769,8 @@ function resetRun() {
   $('lvlTxt').textContent = 'LEVEL 1';
   $('biomeTxt').textContent = BIOMES[0].name;
   $('lvlFill').style.width = '0%';
+  elKmh.textContent = '0';
+  $('speedFill').style.width = '0%';
   refreshChips();
   playerEl.style.visibility = 'visible';
   playerEl.style.opacity = 1;
@@ -1618,7 +1782,8 @@ function startGame() {
   G.pendingOpening = false;
   resetRun();
   setState('playing');
-  try { SND.engine.loop = true; SND.engine.volume = .52; SND.engine.currentTime = 0; } catch (_) {}
+  try { SND.engine.loop = true; SND.engine.currentTime = 0; } catch (_) {}
+  applyMute();
   play(SND.engine, true);
   banner('GO!', '#7dff9b');
 }
@@ -1796,7 +1961,7 @@ document.addEventListener('visibilitychange', () => {
 let dragId = null;
 window.addEventListener('pointerdown', e => {
   if (G.state !== 'playing' || G.paused) return;
-  if (e.target.closest && e.target.closest('.ctrlBtn,.topBtn,button')) return;
+  if (e.target.closest && e.target.closest('.ctrlBtn,.topBtn,.soundBar,button,input')) return;
   dragId = e.pointerId;
   P.useTarget = true;
   P.tx = clamp((e.clientX - offX - W / 2) / W, -LIM, LIM);
@@ -1823,6 +1988,8 @@ $('btnQuit').addEventListener('click', () => {
 });
 $('btnMute').addEventListener('click', toggleMute);
 $('btnMenuMute').addEventListener('click', toggleMute);
+$('volRange').addEventListener('input', e => setVolume(e.target.value));
+$('menuVolRange').addEventListener('input', e => setVolume(e.target.value));
 document.querySelectorAll('#diffRow .segBtn').forEach(b => b.addEventListener('click', () => {
   save.diff = b.dataset.d;
   persist();
@@ -1960,7 +2127,9 @@ function update(dt) {
     }
     $('lvlFill').style.width = ((G.meters % 400) / 400 * 100) + '%';
     elDist.textContent = Math.floor(G.meters);
-    elKmh.textContent = Math.min(399, Math.round(G.spd * 210));
+    const kmhVal = Math.min(399, Math.round(G.spd * 210));
+    elKmh.textContent = kmhVal;
+    $('speedFill').style.width = clamp(kmhVal / 320 * 100, 8, 100).toFixed(1) + '%';
     if (G.meters >= 1000) unlock('d1000');
     if (G.rain > .6) { G.rainRun += dt; if (G.rainRun > 12) unlock('rain'); }
 
